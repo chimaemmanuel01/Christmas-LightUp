@@ -1,0 +1,108 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Christmas-LightUp</title>
+
+
+<style>
+  body { margin: 0; height: 100vh; background: #0b1026; display: grid; place-items: center; }
+  #candle { position: relative; width: 40px; height: 140px; background: #f3e9d2; border-radius: 6px; }
+  #flame { position: absolute; top: -45px; left: 8px; width: 24px; height: 40px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #ffb347; box-shadow: 0 0 60px 25px #ff9a3c88; opacity: 0; transition: opacity .6s; }
+  #flame.lit { opacity: 1; }
+  #flame.lit { animation: flicker .3s infinite alternate; transform-origin: bottom; }
+@keyframes flicker {
+  from { transform: scale(1) rotate(-3deg); }
+  to   { transform: scale(.9, 1.15) rotate(3deg); }
+}
+h1 { position: fixed; top: 10%; width: 100%; margin: 0; text-align: center; color: #fff4d6; font: italic 64px Georgia, serif; opacity: 0; transition: opacity 2s 1s; }
+body:has(#flame.lit) h1 { opacity: 1; }
+body:has(#flame.lit) h1 span { animation: blink .5s infinite alternate; }
+@keyframes blink { to { opacity: .2; } }
+h1 span { position: relative; }
+h1 span:nth-child(3n)::after { content: '✦'; position: absolute; top: 0; left: 30%; font: 24px serif; color: #fff; text-shadow: 0 0 8px #fff, 0 0 16px #ffd700; opacity: 0; animation: sparkle 1.2s infinite; }
+h1 span:nth-child(6n)::after { top: 50%; animation-delay: .6s; }
+@keyframes sparkle { 50% { opacity: 1; transform: scale(1.4) rotate(45deg); } }
+#tree { position: fixed; left: 65%; bottom: 18%; width: 220px; height: 260px; filter: brightness(.35); transition: filter 2s; }
+#tree .leaves { height: 100%; background: linear-gradient(#1f8a4c, #0c4a2a); clip-path: polygon(50% 0, 75% 35%, 62% 35%, 88% 68%, 72% 68%, 100% 100%, 0 100%, 28% 68%, 12% 68%, 38% 35%, 25% 35%); }
+#tree::after { content: ''; position: absolute; top: 100%; left: 44%; width: 12%; height: 30px; background: #6b4226; }
+#tree b { position: absolute; top: -28px; left: 50%; translate: -50%; font: 44px serif; color: #ffd700; }
+#tree i { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #ff4d4d; color: #ff4d4d; box-shadow: 0 0 10px 3px; opacity: 0; }
+#tree i:nth-of-type(3n) { background: #ffd23f; color: #ffd23f; }
+#tree i:nth-of-type(3n+1) { background: #4dc3ff; color: #4dc3ff; }
+body:has(#flame.lit) #tree { filter: brightness(1); }
+body:has(#flame.lit) #tree i { animation: sparkle 1.2s infinite; }
+body:has(#flame.lit) #tree i:nth-of-type(even) { animation-delay: .6s; }
+.mini { position: absolute; bottom: 0; width: 34px; background: #f3e9d2; border-radius: 6px; }
+.mini div { position: absolute; top: -40px; left: 7px; width: 20px; height: 34px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #ffb347; box-shadow: 0 0 50px 20px #ff9a3c77; opacity: 0; transform-origin: bottom; }
+body:has(#flame.lit) .mini div { opacity: 1; animation: flicker .4s infinite alternate; }
+#candle { scale: 1.5; translate: -80px 40px; }
+#tree { scale: 1.6; transform-origin: bottom; }
+#window, #table, #rug { position: fixed; z-index: -1; }
+#window { left: calc(50% - 240px); bottom: calc(14vh + 285px); width: 200px; height: 180px; border: 10px solid #eee; background: radial-gradient(#fff 1px, transparent 2px) 0 0/29px 31px, linear-gradient(#14206b, #070b2a); }
+#window::before, #window::after { content: ''; position: absolute; background: #eee; z-index: 1; }
+#window::before { left: 96px; width: 8px; height: 100%; }
+#window::after { top: 86px; height: 8px; width: 100%; }
+#window i { position: absolute; bottom: 0; width: 100%; height: 40%; background: #04060f; clip-path: polygon(0 50%, 22% 10%, 45% 55%, 70% 0, 100% 45%, 100% 100%, 0 100%); }
+#table { left: calc(50% - 300px); bottom: 14vh; width: 340px; height: 130px; background: linear-gradient(#7a3b22 0 18px, transparent 18px), linear-gradient(90deg, transparent 20px, #4d2414 20px 38px, transparent 38px 302px, #4d2414 302px 320px, transparent 320px); }
+#rug { left: calc(50% - 280px); bottom: 4vh; width: 540px; height: 100px; border: 14px solid #b3202a; border-radius: 50%; background: #eee; }
+#candle { position: fixed; left: calc(50% - 210px); bottom: calc(14vh + 130px); scale: .8; translate: none; transform-origin: bottom left; }
+#tree { left: calc(50% + 40px); }
+#rug { z-index: -2; }
+#tree::after { top: 94%; }
+body:not(.done) h1 { opacity: 0 !important; }
+body.out #flame, body.out .mini div { opacity: 0 !important; animation: none !important; }
+body:not(.done) #tree i { opacity: 0 !important; animation: none !important; }
+.mini div { transition: opacity .3s; }
+.mini:nth-child(2) div { transition-delay: .7s !important; }
+.mini:nth-child(3) div { transition-delay: 1.4s !important; }
+body.out #flame { transition-delay: 1.4s; }
+body.out .mini:nth-child(2) div { transition-delay: .7s !important; }
+body.out .mini:nth-child(3) div { transition-delay: 0s !important; }
+h1 { z-index: 5; color: #fff; font-weight: bold; text-shadow: 0 0 4px #000, 0 0 12px #000, 0 0 24px #ffb347; }
+@keyframes blink { to { opacity: .75; } }
+</style>
+<div id="window"><i></i></div><div id="table"></div><div id="rug"></div>
+<div id="candle"><div id="flame"></div>
+  <div class="mini" style="left:55px;height:105px"><div></div></div>
+  <div class="mini" style="left:110px;height:75px"><div></div></div>
+</div>
+<div id="tree"><canvas width="220" height="260"></canvas><b>★</b>
+ 
+</div>
+<h1>🎄 Merry Christmas 🎄</h1>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  io().on('light', () => document.getElementById('flame').classList.add('lit'));
+const h = document.querySelector('h1');
+h.innerHTML = Array.from(h.textContent, c => `<span style="animation-delay:${3 + Math.random()}s">${c}</span>`).join('');
+const g = document.querySelector('#tree canvas').getContext('2d');
+for (let n = 0; n < 6000; n++) {
+  const t = Math.sqrt(Math.random()), side = Math.random() * 2 - 1;
+  const x = 110 + side * (95 * t * (0.7 + 0.3 * ((t * 6) % 1)) + 4), y = 8 + t * 240;
+  g.strokeStyle = `hsl(${125 + Math.random() * 30} 55% ${10 + Math.random() * 28}%)`;
+  g.beginPath();
+  g.moveTo(x, y);
+  g.lineTo(x + Math.sign(side) * (4 + Math.random() * 9), y + Math.random() * 10 - 2);
+  g.stroke();
+}
+for (let n = 0; n < 22; n++) {
+  const t = 0.2 + Math.random() * 0.75;
+  const x = 110 + (Math.random() * 2 - 1) * 70 * t, y = 8 + t * 240;
+  const shine = g.createRadialGradient(x - 2, y - 2, 1, x, y, 7);
+  shine.addColorStop(0, '#fff');
+  shine.addColorStop(0.4, n % 3 ? '#d91e2e' : '#cfd6e0');
+  shine.addColorStop(1, n % 3 ? '#5c0710' : '#6b7280');
+  g.fillStyle = shine;
+  g.beginPath();
+  g.arc(x, y, 7, 0, Math.PI * 2);
+  g.fill();
+}
+for (let n = 0; n < 70; n++) {
+  const t = n / 70, bulb = document.createElement('i');
+  bulb.style.cssText = `left:${50 + Math.sin(t * Math.PI * 12) * 40 * t}%; top:${8 + t * 85}%; width:6px; height:6px; margin-left:-3px; background:#ffe9a8; color:#ffc94d; animation-delay:-${n * 0.08}s`;
+  document.getElementById('tree').appendChild(bulb);
+}
+io().on('blow', () => {
+  document.body.classList.add('out');
+  setTimeout(() => document.body.classList.add('done'), 2000);
+});
+</script>

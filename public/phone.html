@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchstick</title>
+<style>
+  body { margin: 0; height: 100vh; background: #0b1026; display: grid; place-items: center; }
+  button { font-size: 24px; padding: 24px 40px; border: 0; border-radius: 50px; background: #ffb347; }
+</style>
+<button id="btn">🔥 Light it</button>
+<button id="blow">💨 Blow</button>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  document.getElementById('btn').onclick = () => socket.emit('light');
+  document.getElementById('blow').onclick = () => socket.emit('blow');
+</script>
