@@ -13,4 +13,22 @@
   const socket = io();
   document.getElementById('btn').onclick = () => socket.emit('light');
   document.getElementById('blow').onclick = () => socket.emit('blow');
+let listening = false;
+document.getElementById('light').addEventListener('click', async () => {
+  if (listening) return;
+  listening = true;
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: false, echoCancellation: false, autoGainControl: false } });
+  const ctx = new AudioContext();
+  const mic = ctx.createAnalyser();
+  ctx.createMediaStreamSource(stream).connect(mic);
+  const data = new Uint8Array(mic.fftSize);
+  let loud = 0;
+  (function listen() {
+    mic.getByteTimeDomainData(data);
+    const level = data.reduce((sum, v) => sum + Math.abs(v - 128), 0) / data.length;
+    loud = level > 25 ? loud + 1 : 0;
+    if (loud === 10) socket.emit('blow');
+    requestAnimationFrame(listen);
+  })();
+});
 </script>
