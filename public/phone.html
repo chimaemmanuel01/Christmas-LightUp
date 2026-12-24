@@ -3,32 +3,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matchstick</title>
 <style>
-  body { margin: 0; height: 100vh; background: #0b1026; display: grid; place-items: center; }
+  body { margin: 0; height: 100vh; background: #0b1026; color: #fff; font: 18px sans-serif; display: grid; place-content: center; gap: 30px; text-align: center; }
   button { font-size: 24px; padding: 24px 40px; border: 0; border-radius: 50px; background: #ffb347; }
 </style>
-<button id="btn">🔥 Light it</button>
+<button id="light">🔥 Light it</button>
 <button id="blow">💨 Blow</button>
+<p id="status">Tap Light it</p>
 <script src="/socket.io/socket.io.js"></script>
 <script>
   const socket = io();
-  document.getElementById('btn').onclick = () => socket.emit('light');
+  const status = document.getElementById('status');
+  let ctx;
   document.getElementById('blow').onclick = () => socket.emit('blow');
-let listening = false;
-document.getElementById('light').addEventListener('click', async () => {
-  if (listening) return;
-  listening = true;
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: false, echoCancellation: false, autoGainControl: false } });
-  const ctx = new AudioContext();
-  const mic = ctx.createAnalyser();
-  ctx.createMediaStreamSource(stream).connect(mic);
-  const data = new Uint8Array(mic.fftSize);
-  let loud = 0;
-  (function listen() {
-    mic.getByteTimeDomainData(data);
-    const level = data.reduce((sum, v) => sum + Math.abs(v - 128), 0) / data.length;
-    loud = level > 25 ? loud + 1 : 0;
-    if (loud === 10) socket.emit('blow');
-    requestAnimationFrame(listen);
-  })();
-});
+  document.getElementById('light').onclick = async () => {
+    socket.emit('light');
+    if (ctx) return;
+    try {
+      ctx = new AudioContext();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: false, echoCancellation: false, autoGainControl: false } });
+      await ctx.resume();
+      const mic = ctx.createAnalyser();
+      ctx.createMediaStreamSource(stream).connect(mic);
+      const data = new Uint8Array(mic.fftSize);
+      let loud = 0;
+      (function listen() {
+        mic.getByteTimeDomainData(data);
+        const level = data.reduce((sum, v) => sum + Math.abs(v - 128), 0) / data.length;
+        status.textContent = 'Mic on. Level: ' + Math.round(level);
+        loud = level > 18 ? loud + 1 : 0;
+        if (loud === 8) socket.emit('blow');
+        requestAnimationFrame(listen);
+      })();
+    } catch (e) {
+      ctx = null;
+      status.textContent = 'Mic problem: ' + e.name;
+    }
+  };
 </script>
